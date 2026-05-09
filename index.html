@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Interview Notes – Java Full Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1e2631;
+    --border: #30363d;
+    --accent: #00d9a6;
+    --accent2: #4fc3f7;
+    --accent3: #f7c948;
+    --danger: #ff6b6b;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --code-bg: #0d1117;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .hero {
+    background: linear-gradient(135deg, #0d1117 0%, #1a2740 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(0,217,166,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(0,217,166,0.1);
+    border: 1px solid rgba(0,217,166,0.3);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.15;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 12px;
+    max-width: 500px;
+    margin-inline: auto;
+  }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 24px; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* Nav */
+  .toc-wrapper {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    overflow-x: auto;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    scrollbar-width: none;
+  }
+  .toc-wrapper::-webkit-scrollbar { display: none; }
+  .toc-list {
+    display: inline-flex;
+    gap: 8px;
+    list-style: none;
+  }
+  .toc-list a {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .toc-list a:hover {
+    color: var(--accent);
+    border-color: rgba(0,217,166,0.3);
+    background: rgba(0,217,166,0.06);
+  }
+
+  /* Layout */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 56px;
+    animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .section-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .icon-green { background: rgba(0,217,166,0.12); }
+  .icon-blue { background: rgba(79,195,247,0.12); }
+  .icon-yellow { background: rgba(247,201,72,0.12); }
+  .icon-red { background: rgba(255,107,107,0.12); }
+
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .section-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover {
+    border-color: rgba(0,217,166,0.3);
+    transform: translateY(-1px);
+  }
+
+  .card-q {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent2);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .q-badge {
+    background: rgba(79,195,247,0.15);
+    color: var(--accent2);
+    border-radius: 6px;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+  }
+  .card-a {
+    font-size: 14px;
+    color: #c9d1d9;
+    line-height: 1.8;
+  }
+  .card-a ul { padding-left: 20px; margin-top: 6px; }
+  .card-a li { margin-bottom: 4px; }
+
+  /* Code block */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: #c9d1d9;
+    white-space: pre;
+  }
+  .kw { color: #ff7b93; }
+  .fn { color: #79c0ff; }
+  .str { color: #a5d6ff; }
+  .cm { color: #6a737d; font-style: italic; }
+  .num { color: var(--accent3); }
+
+  /* Tag chips */
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .tag {
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 100px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .tag-green { background: rgba(0,217,166,0.1); color: var(--accent); border: 1px solid rgba(0,217,166,0.25); }
+  .tag-blue { background: rgba(79,195,247,0.1); color: var(--accent2); border: 1px solid rgba(79,195,247,0.25); }
+  .tag-yellow { background: rgba(247,201,72,0.1); color: var(--accent3); border: 1px solid rgba(247,201,72,0.25); }
+  .tag-red { background: rgba(255,107,107,0.1); color: var(--danger); border: 1px solid rgba(255,107,107,0.25); }
+
+  /* Tip box */
+  .tip {
+    background: rgba(0,217,166,0.06);
+    border: 1px solid rgba(0,217,166,0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #a8d8cb;
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .tip::before { content: '💡'; font-size: 15px; flex-shrink: 0; }
+
+  /* Warning box */
+  .warn {
+    background: rgba(247,201,72,0.06);
+    border: 1px solid rgba(247,201,72,0.25);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #e6c97a;
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+  }
+  .warn::before { content: '⚠️'; font-size: 15px; flex-shrink: 0; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 400px;
+  }
+  th {
+    background: var(--surface2);
+    color: var(--accent);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(48,54,61,0.6);
+    color: #c9d1d9;
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Grid cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 620px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+  }
+  footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">Interview Prep</div>
+  <h1>SQL Interview <span>Cheat Sheet</span></h1>
+  <p>Everything a Java Full Stack developer needs to crack SQL interview questions — explained simply.</p>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Questions</div></div>
+    <div class="stat"><div class="stat-num">10</div><div class="stat-label">Topics</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Interview Ready</div></div>
+  </div>
+</div>
+
+<!-- TOC NAV -->
+<nav class="toc-wrapper">
+  <ul class="toc-list">
+    <li><a href="#basics">Basics</a></li>
+    <li><a href="#joins">JOINs</a></li>
+    <li><a href="#aggregate">Aggregate</a></li>
+    <li><a href="#subquery">Subqueries</a></li>
+    <li><a href="#indexes">Indexes</a></li>
+    <li><a href="#normalization">Normalization</a></li>
+    <li><a href="#constraints">Constraints</a></li>
+    <li><a href="#window">Window Fn</a></li>
+    <li><a href="#transactions">Transactions</a></li>
+    <li><a href="#tricky">Tricky Qs</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+
+  <!-- ===== BASICS ===== -->
+  <section class="section" id="basics">
+    <div class="section-header">
+      <div class="section-icon icon-green">🗄️</div>
+      <div>
+        <div class="section-title">SQL Basics</div>
+        <div class="section-subtitle">Foundational concepts asked in every interview</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q1</span> What is SQL? What are its types of commands?</div>
+      <div class="card-a">
+        SQL (Structured Query Language) is used to talk to a relational database — create tables, insert data, fetch records, etc.<br><br>
+        Commands are grouped into:
+        <ul>
+          <li><strong>DDL</strong> (Data Definition) — <code>CREATE, ALTER, DROP, TRUNCATE</code></li>
+          <li><strong>DML</strong> (Data Manipulation) — <code>SELECT, INSERT, UPDATE, DELETE</code></li>
+          <li><strong>DCL</strong> (Data Control) — <code>GRANT, REVOKE</code></li>
+          <li><strong>TCL</strong> (Transaction Control) — <code>COMMIT, ROLLBACK, SAVEPOINT</code></li>
+        </ul>
+        <div class="tags">
+          <span class="tag tag-green">DDL</span>
+          <span class="tag tag-blue">DML</span>
+          <span class="tag tag-yellow">DCL</span>
+          <span class="tag tag-red">TCL</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q2</span> Difference between DELETE, TRUNCATE, and DROP?</div>
+      <div class="card-a">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Command</th><th>What it does</th><th>Rollback?</th><th>Removes structure?</th></tr>
+            <tr><td><code>DELETE</code></td><td>Removes specific rows (with WHERE)</td><td>✅ Yes</td><td>❌ No</td></tr>
+            <tr><td><code>TRUNCATE</code></td><td>Removes ALL rows fast</td><td>❌ No (usually)</td><td>❌ No</td></tr>
+            <tr><td><code>DROP</code></td><td>Deletes the whole table</td><td>❌ No</td><td>✅ Yes</td></tr>
+          </table>
+        </div>
+        <div class="tip">Think of it like: DELETE removes people from a room, TRUNCATE empties the room, DROP demolishes the entire building.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q3</span> What is the difference between WHERE and HAVING?</div>
+      <div class="card-a">
+        <ul>
+          <li><strong>WHERE</strong> — filters rows <em>before</em> grouping. Works on individual records.</li>
+          <li><strong>HAVING</strong> — filters groups <em>after</em> GROUP BY. Works on aggregated results.</li>
+        </ul>
+        <div class="code-block"><span class="cm">-- WHERE filters before aggregation</span>
+<span class="kw">SELECT</span> dept, <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> employees
+<span class="kw">WHERE</span> salary > <span class="num">30000</span>
+<span class="kw">GROUP BY</span> dept;
+
+<span class="cm">-- HAVING filters after aggregation</span>
+<span class="kw">SELECT</span> dept, <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> employees
+<span class="kw">GROUP BY</span> dept
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) > <span class="num">5</span>;</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q4</span> What is the order of SQL clause execution?</div>
+      <div class="card-a">
+        SQL doesn't run in the order you write it. The actual execution order is:
+        <div class="code-block"><span class="num">1.</span> <span class="kw">FROM</span>       <span class="cm">-- which table?</span>
+<span class="num">2.</span> <span class="kw">JOIN</span>       <span class="cm">-- combine tables</span>
+<span class="num">3.</span> <span class="kw">WHERE</span>      <span class="cm">-- filter rows</span>
+<span class="num">4.</span> <span class="kw">GROUP BY</span>   <span class="cm">-- group them</span>
+<span class="num">5.</span> <span class="kw">HAVING</span>     <span class="cm">-- filter groups</span>
+<span class="num">6.</span> <span class="kw">SELECT</span>     <span class="cm">-- pick columns</span>
+<span class="num">7.</span> <span class="kw">DISTINCT</span>   <span class="cm">-- remove duplicates</span>
+<span class="num">8.</span> <span class="kw">ORDER BY</span>   <span class="cm">-- sort</span>
+<span class="num">9.</span> <span class="kw">LIMIT</span>      <span class="cm">-- restrict rows</span></div>
+        <div class="tip">This is why you can't use a SELECT alias in a WHERE clause — WHERE runs before SELECT!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== JOINS ===== -->
+  <section class="section" id="joins">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🔗</div>
+      <div>
+        <div class="section-title">JOINs — Most Asked Topic</div>
+        <div class="section-subtitle">Expect at least 2-3 join questions in any SQL interview</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q5</span> Explain all types of JOINs with simple example</div>
+      <div class="card-a">
+        <div class="table-wrap">
+          <table>
+            <tr><th>JOIN Type</th><th>Returns</th><th>Simple Meaning</th></tr>
+            <tr><td>INNER JOIN</td><td>Matching rows from both tables</td><td>Only common records</td></tr>
+            <tr><td>LEFT JOIN</td><td>All rows from left + matched from right</td><td>Left table is boss</td></tr>
+            <tr><td>RIGHT JOIN</td><td>All rows from right + matched from left</td><td>Right table is boss</td></tr>
+            <tr><td>FULL OUTER JOIN</td><td>All rows from both, NULLs where no match</td><td>Everything from both</td></tr>
+            <tr><td>CROSS JOIN</td><td>Every combination of rows</td><td>Cartesian product</td></tr>
+            <tr><td>SELF JOIN</td><td>Table joined with itself</td><td>Compare rows in same table</td></tr>
+          </table>
+        </div>
+        <div class="code-block"><span class="cm">-- INNER JOIN example</span>
+<span class="kw">SELECT</span> e.name, d.dept_name
+<span class="kw">FROM</span> employees e
+<span class="kw">INNER JOIN</span> departments d <span class="kw">ON</span> e.dept_id = d.id;
+
+<span class="cm">-- LEFT JOIN — shows employees even without a department</span>
+<span class="kw">SELECT</span> e.name, d.dept_name
+<span class="kw">FROM</span> employees e
+<span class="kw">LEFT JOIN</span> departments d <span class="kw">ON</span> e.dept_id = d.id;</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q6</span> Find employees who have NO department (using LEFT JOIN)</div>
+      <div class="card-a">
+        <div class="code-block"><span class="kw">SELECT</span> e.name
+<span class="kw">FROM</span> employees e
+<span class="kw">LEFT JOIN</span> departments d <span class="kw">ON</span> e.dept_id = d.id
+<span class="kw">WHERE</span> d.id <span class="kw">IS NULL</span>; <span class="cm">-- no matching dept found</span></div>
+        <div class="tip">This is the classic "find unmatched records" pattern. Very frequently asked!</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q7</span> What is a SELF JOIN? Give example.</div>
+      <div class="card-a">
+        A SELF JOIN joins a table with itself. Common use case: <strong>Find employee and their manager</strong> (both are in the same employees table).
+        <div class="code-block"><span class="kw">SELECT</span> e.name <span class="kw">AS</span> Employee, m.name <span class="kw">AS</span> Manager
+<span class="kw">FROM</span> employees e
+<span class="kw">JOIN</span> employees m <span class="kw">ON</span> e.manager_id = m.id;</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== AGGREGATE ===== -->
+  <section class="section" id="aggregate">
+    <div class="section-header">
+      <div class="section-icon icon-yellow">📊</div>
+      <div>
+        <div class="section-title">Aggregate Functions</div>
+        <div class="section-subtitle">COUNT, SUM, AVG, MIN, MAX + GROUP BY</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-q"><span class="q-badge">Q8</span> Common aggregate functions?</div>
+        <div class="card-a">
+          <ul>
+            <li><code>COUNT(*)</code> — total rows</li>
+            <li><code>COUNT(col)</code> — non-NULL values</li>
+            <li><code>SUM(col)</code> — total sum</li>
+            <li><code>AVG(col)</code> — average</li>
+            <li><code>MIN(col)</code> — smallest value</li>
+            <li><code>MAX(col)</code> — largest value</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-q"><span class="q-badge">Q9</span> COUNT(*) vs COUNT(col)?</div>
+        <div class="card-a">
+          <ul>
+            <li><code>COUNT(*)</code> counts <strong>all rows</strong> including NULLs</li>
+            <li><code>COUNT(col)</code> counts only <strong>non-NULL</strong> values in that column</li>
+          </ul>
+          <div class="warn">Very common trick question — always remember COUNT(*) includes NULLs!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q10</span> Find the 2nd highest salary</div>
+      <div class="card-a">
+        There are multiple ways — interviewers love this question!
+        <div class="code-block"><span class="cm">-- Method 1: Using LIMIT + OFFSET</span>
+<span class="kw">SELECT DISTINCT</span> salary <span class="kw">FROM</span> employees
+<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">1</span> <span class="kw">OFFSET</span> <span class="num">1</span>;
+
+<span class="cm">-- Method 2: Using Subquery</span>
+<span class="kw">SELECT MAX</span>(salary) <span class="kw">FROM</span> employees
+<span class="kw">WHERE</span> salary < (<span class="kw">SELECT MAX</span>(salary) <span class="kw">FROM</span> employees);
+
+<span class="cm">-- Method 3: Using DENSE_RANK (best)</span>
+<span class="kw">SELECT</span> salary <span class="kw">FROM</span> (
+  <span class="kw">SELECT</span> salary, <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> rnk
+  <span class="kw">FROM</span> employees
+) t <span class="kw">WHERE</span> rnk = <span class="num">2</span>;</div>
+        <div class="tip">DENSE_RANK method handles ties correctly and is the most impressive answer!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SUBQUERIES ===== -->
+  <section class="section" id="subquery">
+    <div class="section-header">
+      <div class="section-icon icon-green">🔍</div>
+      <div>
+        <div class="section-title">Subqueries & CTEs</div>
+        <div class="section-subtitle">Nested queries and WITH clause</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q11</span> What is a subquery? Types?</div>
+      <div class="card-a">
+        A subquery is a query inside another query (nested in SELECT, FROM, or WHERE).
+        <ul>
+          <li><strong>Scalar</strong> — returns single value</li>
+          <li><strong>Row</strong> — returns one row</li>
+          <li><strong>Table (Derived)</strong> — returns multiple rows/columns used in FROM</li>
+          <li><strong>Correlated</strong> — references the outer query (runs once per outer row)</li>
+        </ul>
+        <div class="code-block"><span class="cm">-- Subquery in WHERE (scalar)</span>
+<span class="kw">SELECT</span> name <span class="kw">FROM</span> employees
+<span class="kw">WHERE</span> salary > (<span class="kw">SELECT AVG</span>(salary) <span class="kw">FROM</span> employees);
+
+<span class="cm">-- Correlated subquery — finds employees earning more than their dept avg</span>
+<span class="kw">SELECT</span> name, salary <span class="kw">FROM</span> employees e1
+<span class="kw">WHERE</span> salary > (
+  <span class="kw">SELECT AVG</span>(salary) <span class="kw">FROM</span> employees e2
+  <span class="kw">WHERE</span> e2.dept_id = e1.dept_id
+);</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q12</span> What is a CTE (Common Table Expression)?</div>
+      <div class="card-a">
+        A CTE is a named temporary result set. Defined with <code>WITH</code> keyword. Much more readable than nested subqueries.
+        <div class="code-block"><span class="kw">WITH</span> high_earners <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> name, salary <span class="kw">FROM</span> employees
+  <span class="kw">WHERE</span> salary > <span class="num">80000</span>
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> high_earners <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;</div>
+        <div class="tip">CTEs are preferred in interviews — they show you write clean, readable SQL.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q13</span> Subquery vs JOIN — which is better?</div>
+      <div class="card-a">
+        <ul>
+          <li><strong>JOIN</strong> is generally faster for large datasets because databases optimize joins well.</li>
+          <li><strong>Correlated subquery</strong> runs once per outer row — can be slow on big tables.</li>
+          <li>Use subqueries when logic is cleaner and readability matters.</li>
+          <li>Prefer EXISTS over IN for large sets (EXISTS stops at first match).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== INDEXES ===== -->
+  <section class="section" id="indexes">
+    <div class="section-header">
+      <div class="section-icon icon-blue">⚡</div>
+      <div>
+        <div class="section-title">Indexes & Performance</div>
+        <div class="section-subtitle">Speed up queries — very important for senior roles</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q14</span> What is an index? When to use it?</div>
+      <div class="card-a">
+        An index is like a <strong>book's index</strong> — instead of scanning every row, the DB jumps directly to the right location. Makes SELECT faster, but slows INSERT/UPDATE slightly.
+        <ul>
+          <li>Use on columns in <code>WHERE</code>, <code>JOIN</code>, <code>ORDER BY</code></li>
+          <li>Don't over-index — each index takes storage and slows writes</li>
+        </ul>
+        <div class="code-block"><span class="cm">-- Create an index</span>
+<span class="kw">CREATE INDEX</span> idx_emp_salary <span class="kw">ON</span> employees(salary);
+
+<span class="cm">-- Composite index (covers both columns)</span>
+<span class="kw">CREATE INDEX</span> idx_emp_dept_sal <span class="kw">ON</span> employees(dept_id, salary);</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q15</span> Clustered vs Non-clustered Index?</div>
+      <div class="card-a">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Type</th><th>How it works</th><th>Count per table</th></tr>
+            <tr><td>Clustered</td><td>Actual data rows are stored in index order</td><td>Only 1 (Primary Key by default)</td></tr>
+            <tr><td>Non-clustered</td><td>Separate structure that points to data rows</td><td>Multiple allowed</td></tr>
+          </table>
+        </div>
+        <div class="tip">Analogy: Clustered = phone book sorted by name (data IS the index). Non-clustered = book index at the back with page numbers.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NORMALIZATION ===== -->
+  <section class="section" id="normalization">
+    <div class="section-header">
+      <div class="section-icon icon-yellow">📐</div>
+      <div>
+        <div class="section-title">Normalization</div>
+        <div class="section-subtitle">Database design — 1NF, 2NF, 3NF explained simply</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q16</span> What is Normalization? Why do we need it?</div>
+      <div class="card-a">
+        Normalization is <strong>organizing tables to reduce data redundancy</strong> and avoid update/delete anomalies.
+        <div class="table-wrap">
+          <table>
+            <tr><th>Normal Form</th><th>Rule in Simple Words</th></tr>
+            <tr><td>1NF</td><td>No repeating groups; each cell has only one value; has a primary key</td></tr>
+            <tr><td>2NF</td><td>1NF + no partial dependency (non-key columns depend on FULL primary key)</td></tr>
+            <tr><td>3NF</td><td>2NF + no transitive dependency (non-key columns don't depend on other non-key columns)</td></tr>
+            <tr><td>BCNF</td><td>Stricter 3NF — every determinant must be a candidate key</td></tr>
+          </table>
+        </div>
+        <div class="tip">For interviews: Know 1NF to 3NF definitions and be ready to give a simple example of violating and fixing each.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q17</span> What is Denormalization? When to use it?</div>
+      <div class="card-a">
+        Denormalization is intentionally adding redundancy to speed up read queries (fewer JOINs needed). Used in:
+        <ul>
+          <li>Data warehouses / reporting databases</li>
+          <li>Read-heavy applications where performance matters more than storage</li>
+          <li>Caching layers</li>
+        </ul>
+        <div class="warn">Trade-off: faster reads, but harder to maintain data consistency on writes.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONSTRAINTS ===== -->
+  <section class="section" id="constraints">
+    <div class="section-header">
+      <div class="section-icon icon-red">🔒</div>
+      <div>
+        <div class="section-title">Constraints & Keys</div>
+        <div class="section-subtitle">Primary Key, Foreign Key, UNIQUE, NOT NULL, CHECK</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q18</span> Difference between Primary Key and Unique Key?</div>
+      <div class="card-a">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Feature</th><th>Primary Key</th><th>Unique Key</th></tr>
+            <tr><td>NULLs allowed?</td><td>❌ Never</td><td>✅ One NULL allowed</td></tr>
+            <tr><td>Per table</td><td>Only ONE</td><td>Multiple allowed</td></tr>
+            <tr><td>Creates index?</td><td>Clustered</td><td>Non-clustered</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q19</span> What is a Foreign Key? What is referential integrity?</div>
+      <div class="card-a">
+        A Foreign Key in one table references the Primary Key of another. It enforces <strong>referential integrity</strong> — you can't add a child record without a parent, and can't delete a parent if children exist.
+        <div class="code-block"><span class="kw">CREATE TABLE</span> orders (
+  id <span class="fn">INT PRIMARY KEY</span>,
+  customer_id <span class="fn">INT</span>,
+  <span class="kw">FOREIGN KEY</span> (customer_id) <span class="kw">REFERENCES</span> customers(id)
+    <span class="kw">ON DELETE CASCADE</span>  <span class="cm">-- delete orders if customer deleted</span>
+);</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WINDOW FUNCTIONS ===== -->
+  <section class="section" id="window">
+    <div class="section-header">
+      <div class="section-icon icon-green">🪟</div>
+      <div>
+        <div class="section-title">Window Functions</div>
+        <div class="section-subtitle">RANK, DENSE_RANK, ROW_NUMBER, LAG, LEAD — advanced & impressive</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q20</span> What are Window Functions? How are they different from GROUP BY?</div>
+      <div class="card-a">
+        Window functions perform calculations <strong>across a set of rows related to the current row</strong> — without collapsing rows like GROUP BY does.
+        <ul>
+          <li>GROUP BY → reduces multiple rows into one</li>
+          <li>Window Functions → keeps all rows, adds new calculated column</li>
+        </ul>
+        <div class="code-block"><span class="kw">SELECT</span> name, dept, salary,
+  <span class="fn">RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> rank_in_dept
+<span class="kw">FROM</span> employees;</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q21</span> RANK vs DENSE_RANK vs ROW_NUMBER?</div>
+      <div class="card-a">
+        All three number rows, but handle <strong>ties</strong> differently:
+        <div class="table-wrap">
+          <table>
+            <tr><th>Function</th><th>Handles Ties</th><th>Example (scores: 90,90,80)</th></tr>
+            <tr><td>ROW_NUMBER</td><td>No — gives unique numbers always</td><td>1, 2, 3</td></tr>
+            <tr><td>RANK</td><td>Yes — skips next rank</td><td>1, 1, 3</td></tr>
+            <tr><td>DENSE_RANK</td><td>Yes — no gap</td><td>1, 1, 2</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q22</span> What are LAG and LEAD functions?</div>
+      <div class="card-a">
+        <ul>
+          <li><strong>LAG</strong> — access value from the <em>previous</em> row</li>
+          <li><strong>LEAD</strong> — access value from the <em>next</em> row</li>
+        </ul>
+        <div class="code-block"><span class="cm">-- Compare current month sales with previous month</span>
+<span class="kw">SELECT</span> month, sales,
+  <span class="fn">LAG</span>(sales, <span class="num">1</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> month) <span class="kw">AS</span> prev_month_sales
+<span class="kw">FROM</span> monthly_sales;</div>
+        <div class="tip">LAG/LEAD are commonly used for trend analysis and comparing time-series data.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TRANSACTIONS ===== -->
+  <section class="section" id="transactions">
+    <div class="section-header">
+      <div class="section-icon icon-blue">⚙️</div>
+      <div>
+        <div class="section-title">Transactions & ACID</div>
+        <div class="section-subtitle">Critical for backend/full stack developers</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q23</span> What are ACID properties?</div>
+      <div class="card-a">
+        ACID ensures reliable database transactions:
+        <div class="table-wrap">
+          <table>
+            <tr><th>Property</th><th>Meaning</th><th>Simple Words</th></tr>
+            <tr><td>Atomicity</td><td>All or nothing</td><td>If transfer fails midway, nothing should change</td></tr>
+            <tr><td>Consistency</td><td>Data stays valid</td><td>Balance can't go negative if rule says so</td></tr>
+            <tr><td>Isolation</td><td>Transactions don't interfere</td><td>Two transfers at same time don't mess each other</td></tr>
+            <tr><td>Durability</td><td>Committed data survives crashes</td><td>Once saved, it stays even if power cuts</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q24</span> What is COMMIT, ROLLBACK, and SAVEPOINT?</div>
+      <div class="card-a">
+        <div class="code-block"><span class="kw">BEGIN</span> TRANSACTION;
+
+  <span class="kw">UPDATE</span> accounts <span class="kw">SET</span> balance = balance - <span class="num">500</span> <span class="kw">WHERE</span> id = <span class="num">1</span>;
+  <span class="kw">SAVEPOINT</span> after_debit; <span class="cm">-- checkpoint</span>
+
+  <span class="kw">UPDATE</span> accounts <span class="kw">SET</span> balance = balance + <span class="num">500</span> <span class="kw">WHERE</span> id = <span class="num">2</span>;
+
+<span class="kw">COMMIT</span>;   <span class="cm">-- save everything</span>
+<span class="cm">-- or ROLLBACK TO after_debit; -- undo to savepoint</span>
+<span class="cm">-- or ROLLBACK; -- undo everything</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TRICKY QUESTIONS ===== -->
+  <section class="section" id="tricky">
+    <div class="section-header">
+      <div class="section-icon icon-red">🎯</div>
+      <div>
+        <div class="section-title">Tricky / Frequently Asked</div>
+        <div class="section-subtitle">Questions that trip most candidates</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q25</span> Find duplicate rows in a table</div>
+      <div class="card-a">
+        <div class="code-block"><span class="kw">SELECT</span> email, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> cnt
+<span class="kw">FROM</span> users
+<span class="kw">GROUP BY</span> email
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) > <span class="num">1</span>;</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q26</span> Delete duplicate rows but keep one</div>
+      <div class="card-a">
+        <div class="code-block"><span class="cm">-- Keep the row with the lowest id</span>
+<span class="kw">DELETE FROM</span> users
+<span class="kw">WHERE</span> id <span class="kw">NOT IN</span> (
+  <span class="kw">SELECT MIN</span>(id)
+  <span class="kw">FROM</span> users
+  <span class="kw">GROUP BY</span> email
+);</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q27</span> What is the difference between IN and EXISTS?</div>
+      <div class="card-a">
+        <ul>
+          <li><strong>IN</strong> — checks if value exists in a list/subquery result. Evaluates the entire subquery first.</li>
+          <li><strong>EXISTS</strong> — checks if subquery returns ANY row. Stops at first match (faster for large sets).</li>
+        </ul>
+        <div class="code-block"><span class="cm">-- IN (checks value in list)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> employees <span class="kw">WHERE</span> dept_id <span class="kw">IN</span> (<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>);
+
+<span class="cm">-- EXISTS (check if related row exists)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> employees e
+<span class="kw">WHERE EXISTS</span> (
+  <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> departments d <span class="kw">WHERE</span> d.id = e.dept_id
+);</div>
+        <div class="tip">Use EXISTS when the subquery table is large — it's more efficient due to early termination.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q28</span> What is COALESCE and NULLIF?</div>
+      <div class="card-a">
+        <ul>
+          <li><code>COALESCE(a, b, c)</code> — returns the first non-NULL value from the list</li>
+          <li><code>NULLIF(a, b)</code> — returns NULL if a equals b, otherwise returns a</li>
+        </ul>
+        <div class="code-block"><span class="cm">-- COALESCE: use nickname if real name is null</span>
+<span class="kw">SELECT</span> <span class="fn">COALESCE</span>(nickname, first_name, <span class="str">'Unknown'</span>) <span class="kw">FROM</span> users;
+
+<span class="cm">-- NULLIF: avoid division by zero</span>
+<span class="kw">SELECT</span> total / <span class="fn">NULLIF</span>(count, <span class="num">0</span>) <span class="kw">FROM</span> stats;</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q29</span> What is a View? Advantages?</div>
+      <div class="card-a">
+        A View is a <strong>virtual table</strong> — a saved SELECT query. It doesn't store data itself.
+        <ul>
+          <li>Simplifies complex queries</li>
+          <li>Security — hide sensitive columns from users</li>
+          <li>Reusability — query the view like a table</li>
+        </ul>
+        <div class="code-block"><span class="kw">CREATE VIEW</span> active_users <span class="kw">AS</span>
+<span class="kw">SELECT</span> id, name, email <span class="kw">FROM</span> users <span class="kw">WHERE</span> is_active = <span class="num">1</span>;
+
+<span class="cm">-- Now query the view like a table</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> active_users;</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-q"><span class="q-badge">Q30</span> What is a Stored Procedure vs Function?</div>
+      <div class="card-a">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Feature</th><th>Stored Procedure</th><th>Function</th></tr>
+            <tr><td>Returns value?</td><td>Optional (OUT params)</td><td>Must return a value</td></tr>
+            <tr><td>Used in SELECT?</td><td>❌ No</td><td>✅ Yes</td></tr>
+            <tr><td>Can have DML?</td><td>✅ Yes</td><td>Limited</td></tr>
+            <tr><td>Called with</td><td>CALL / EXEC</td><td>Inside SELECT/WHERE</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- Quick Fire Section -->
+    <div class="section-header" style="margin-top:32px; margin-bottom:20px">
+      <div class="section-icon icon-yellow">⚡</div>
+      <div>
+        <div class="section-title">Quick Fire Answers</div>
+        <div class="section-subtitle">Short questions, short answers — common in rapid-fire rounds</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-q">What is NULL in SQL?</div>
+        <div class="card-a">NULL means <strong>unknown / missing</strong> — NOT zero, NOT empty string. Use IS NULL to check (not = NULL).</div>
+      </div>
+      <div class="card">
+        <div class="card-q">UNION vs UNION ALL?</div>
+        <div class="card-a">UNION removes duplicates (slower). UNION ALL keeps all rows including duplicates (faster).</div>
+      </div>
+      <div class="card">
+        <div class="card-q">What is a Composite Key?</div>
+        <div class="card-a">A primary key made of <strong>two or more columns</strong> together. Uniqueness is enforced on the combination.</div>
+      </div>
+      <div class="card">
+        <div class="card-q">What is EXPLAIN / EXPLAIN PLAN?</div>
+        <div class="card-a">Shows how the DB engine executes a query — useful for finding slow queries and missing indexes.</div>
+      </div>
+      <div class="card">
+        <div class="card-q">What is a Trigger?</div>
+        <div class="card-a">Automatic SQL that fires on INSERT/UPDATE/DELETE events. Used for auditing, validation, cascading changes.</div>
+      </div>
+      <div class="card">
+        <div class="card-q">CHAR vs VARCHAR?</div>
+        <div class="card-a">CHAR is fixed-length (pads with spaces). VARCHAR is variable-length (saves space). Use VARCHAR for most string columns.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Made for <span>Java Full Stack</span> interview prep &nbsp;·&nbsp; Good luck! 🚀
+</footer>
+
+</body>
+</html>
